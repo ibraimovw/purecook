@@ -1,0 +1,6 @@
+{
+  "name": "PureCook",
+  "description": "Simple and modern recipe catalog with search by name, category filtering, detailed cooking instructions, and saved favorites.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
