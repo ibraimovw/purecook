@@ -1,28 +1,12 @@
-import { execFileSync } from 'child_process';
 import fs from 'fs';
-import path from 'path';
+import vm from 'vm';
 
-function collectJsFiles(dir) {
-  const results = [];
-  if (!fs.existsSync(dir)) return results;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      results.push(...collectJsFiles(full));
-    } else if (entry.isFile() && entry.name.endsWith('.js')) {
-      results.push(full);
-    }
-  }
-  return results;
+const html = fs.readFileSync('index.html', 'utf8');
+const match = html.match(/<script>([\s\S]*?)<\/script>/);
+
+if (!match) {
+  throw new Error('Inline <script> not found in index.html');
 }
 
-const files = [
-  'vite.config.js',
-  ...collectJsFiles('src/js')
-];
-
-for (const file of files) {
-  execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
-}
-
-console.log(`Syntax check passed for ${files.length} JS files.`);
+new vm.Script(match[1], { filename: 'index.html' });
+console.log('Syntax check passed for index.html inline script.');

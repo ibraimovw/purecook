@@ -1,0 +1,2134 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PureCook — Современный каталог рецептов</title>
+    <meta
+      name="description"
+      content="Simple and modern recipe catalog with search by name, category filtering, detailed cooking instructions, and saved favorites."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PureCook" />
+    <meta property="og:title" content="PureCook — Modern Recipe Catalog" />
+    <meta
+      property="og:description"
+      content="Simple and modern recipe catalog with search by name, category filtering, detailed cooking instructions, and saved favorites."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* Базовые переменные и палитра PureCook */
+      :root {
+        --font-display: "Outfit", system-ui, sans-serif;
+        --font-sans: "Space Grotesk", system-ui, sans-serif;
+
+        --bg-cream: #FFF7E6;
+        --bg-surface: #FFFDF8;
+        --bg-cream-deep: #F5EBD4;
+        --blush: #F7C8D3;
+        --blush-soft: #FCEAF0;
+        --rosewood: #B46A72;
+        --rosewood-ink: #844149;
+        --rosewood-hover: #6E343B;
+        --forest: #18311F;
+        --ink: #2A181B;
+        --ink-muted: #6E5256;
+        --hairline: rgba(42, 24, 27, 0.11);
+        --hairline-soft: rgba(42, 24, 27, 0.07);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        font-family: var(--font-sans);
+        background-color: var(--bg-cream);
+        color: var(--ink);
+        scroll-behavior: smooth;
+        overflow-x: clip;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.55;
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        font-family: var(--font-display);
+        text-wrap: balance;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button,
+      input {
+        font-family: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--rosewood-ink);
+        outline-offset: 2px;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+
+      /* Основная сетка */
+      .main-content {
+        flex: 1;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+      }
+
+      .page-stack {
+        padding: 2rem 0 4rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2.75rem;
+      }
+
+      .icon {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+      }
+
+      .icon-lg {
+        width: 1.25rem;
+        height: 1.25rem;
+        flex-shrink: 0;
+      }
+
+      /* Шапка сайта */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background-color: rgba(255, 247, 230, 0.94);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .header-inner {
+        height: 4rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+      }
+
+      .brand-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        white-space: nowrap;
+        color: var(--forest);
+      }
+
+      .brand-wordmark {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .desktop-nav {
+        display: flex;
+        align-items: center;
+        gap: 1.75rem;
+      }
+
+      .nav-link {
+        white-space: nowrap;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--ink-muted);
+        padding: 0.25rem 0;
+        border-bottom: 2px solid transparent;
+        transition: color 0.16s ease, border-color 0.16s ease;
+      }
+
+      .nav-link:hover {
+        color: var(--ink);
+      }
+
+      .nav-link.is-active {
+        color: var(--rosewood-ink);
+        border-bottom-color: var(--rosewood-ink);
+      }
+
+      /* Переключатель языка */
+      .lang-switch {
+        display: inline-flex;
+        padding: 0.25rem;
+        border-radius: 0.75rem;
+        background-color: var(--bg-cream-deep);
+        gap: 0.125rem;
+      }
+
+      .lang-btn {
+        border: none;
+        background: transparent;
+        padding: 0.375rem 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: 0.5rem;
+        color: var(--ink-muted);
+        cursor: pointer;
+        min-height: 32px;
+      }
+
+      .lang-btn.is-active {
+        background-color: var(--bg-surface);
+        color: var(--ink);
+        box-shadow: 0 1px 2px rgba(42, 24, 27, 0.08);
+      }
+
+      /* Кнопки */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        padding: 0.625rem 1.25rem;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        border: 1px solid transparent;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      }
+
+      .btn-primary {
+        background-color: var(--rosewood-ink);
+        color: var(--bg-surface);
+      }
+
+      .btn-primary:hover {
+        background-color: var(--rosewood-hover);
+      }
+
+      .btn-outline {
+        background-color: var(--bg-surface);
+        color: var(--ink);
+        border-color: var(--hairline);
+      }
+
+      .btn-outline:hover {
+        background-color: var(--bg-cream-deep);
+      }
+
+      .btn-favorite-active {
+        background-color: var(--blush-soft);
+        color: var(--rosewood-ink);
+        border-color: var(--rosewood-ink);
+      }
+
+      .icon-btn {
+        width: 40px;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.75rem;
+        border: none;
+        background: transparent;
+        color: var(--ink-muted);
+        cursor: pointer;
+      }
+
+      .icon-btn:hover {
+        background-color: var(--bg-cream-deep);
+        color: var(--ink);
+      }
+
+      .icon-btn.is-active {
+        background-color: var(--blush-soft);
+        color: var(--rosewood-ink);
+      }
+
+      /* Поиск */
+      .search-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        background-color: var(--bg-surface);
+        padding: 0.5rem;
+        border-radius: 1rem;
+        border: 1px solid var(--hairline);
+        max-width: 44rem;
+        width: 100%;
+      }
+
+      .search-bar--centered {
+        margin: 0 auto;
+      }
+
+      .search-field {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        padding-left: 0.75rem;
+        color: var(--ink-muted);
+        min-width: 0;
+      }
+
+      .search-input {
+        width: 100%;
+        border: none;
+        background: transparent;
+        padding: 0.625rem 0.75rem;
+        font-size: 0.9375rem;
+        color: var(--ink);
+      }
+
+      .search-input:focus {
+        outline: none;
+      }
+
+      /* Главный баннер */
+      .hero-card,
+      .detail-hero {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--hairline);
+        border-radius: 1.5rem;
+        overflow: hidden;
+      }
+
+      .hero-body,
+      .detail-hero-body {
+        padding: 2.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+
+      .hero-kicker {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--rosewood-ink);
+      }
+
+      .hero-title {
+        font-size: clamp(1.85rem, 3.2vw, 2.6rem);
+        font-weight: 700;
+        line-height: 1.14;
+        margin-top: 0.75rem;
+      }
+
+      .hero-desc {
+        font-size: 1rem;
+        color: var(--ink-muted);
+        margin-top: 1rem;
+        max-width: 34rem;
+      }
+
+      .hero-meta,
+      .detail-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        font-size: 0.8125rem;
+        color: var(--ink-muted);
+        margin-top: 1rem;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      .hero-media,
+      .detail-hero-media {
+        min-height: 320px;
+        background-color: var(--bg-cream-deep);
+      }
+
+      .hero-media img,
+      .detail-hero-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      /* Заголовки */
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .page-title {
+        font-size: clamp(1.75rem, 3vw, 2.3rem);
+        font-weight: 700;
+        line-height: 1.15;
+      }
+
+      .page-subtitle {
+        font-size: 0.9375rem;
+        color: var(--ink-muted);
+        margin-top: 0.375rem;
+      }
+
+      .section-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .section-title {
+        font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+        font-weight: 700;
+      }
+
+      .section-subtitle {
+        font-size: 0.875rem;
+        color: var(--ink-muted);
+        margin-top: 0.25rem;
+      }
+
+      .link-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--rosewood-ink);
+        white-space: nowrap;
+      }
+
+      .link-inline:hover {
+        text-decoration: underline;
+      }
+
+      /* Категории */
+      .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+      }
+
+      .category-card {
+        padding: 1.125rem;
+        border-radius: 1rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--hairline);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.625rem;
+        transition: border-color 0.16s ease, transform 0.16s ease;
+      }
+
+      .category-card:hover {
+        border-color: var(--rosewood);
+        transform: translateY(-1px);
+      }
+
+      .category-card-title {
+        font-family: var(--font-display);
+        font-size: 1.0625rem;
+        font-weight: 600;
+      }
+
+      .category-filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .filter-tab {
+        min-height: 40px;
+        padding: 0.5rem 1rem;
+        border-radius: 0.75rem;
+        border: 1px solid var(--hairline);
+        background-color: var(--bg-surface);
+        color: var(--ink-muted);
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .filter-tab:hover {
+        color: var(--ink);
+        border-color: var(--rosewood);
+      }
+
+      .filter-tab.is-active {
+        background-color: var(--rosewood-ink);
+        border-color: var(--rosewood-ink);
+        color: var(--bg-surface);
+      }
+
+      /* Сетка и карточки рецептов */
+      .recipe-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+      }
+
+      .recipe-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--hairline);
+        border-radius: 1rem;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      .recipe-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(42, 24, 27, 0.06);
+      }
+
+      .card-media {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        background-color: var(--bg-cream-deep);
+      }
+
+      .card-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .media-fallback {
+        width: 100%;
+        height: 100%;
+        min-height: 200px;
+        background-color: var(--blush-soft);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        color: var(--ink-muted);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .card-body {
+        padding: 1.25rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.875rem;
+      }
+
+      .card-meta {
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+        display: flex;
+        gap: 0.375rem;
+        margin-bottom: 0.375rem;
+      }
+
+      .card-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .recipe-card:hover .card-title {
+        color: var(--rosewood-ink);
+      }
+
+      .card-footer {
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--hairline-soft);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      /* Страница рецепта */
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--ink-muted);
+        align-self: flex-start;
+      }
+
+      .back-link:hover {
+        color: var(--ink);
+      }
+
+      .detail-title {
+        font-size: clamp(1.75rem, 3vw, 2.3rem);
+        font-weight: 700;
+        line-height: 1.15;
+        margin-top: 0.5rem;
+      }
+
+      .detail-columns {
+        display: grid;
+        grid-template-columns: 5fr 7fr;
+        gap: 2rem;
+        align-items: start;
+      }
+
+      .surface-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--hairline);
+        border-radius: 1rem;
+        padding: 1.5rem;
+      }
+
+      .ingredients-list {
+        list-style: none;
+        margin: 1rem 0 0;
+        padding: 0;
+      }
+
+      .ingredients-list li {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.625rem 0;
+        border-bottom: 1px solid var(--hairline-soft);
+      }
+
+      .ingredients-list li:last-child {
+        border-bottom: none;
+      }
+
+      .ingredient-measure {
+        color: var(--ink-muted);
+        font-size: 0.875rem;
+        text-align: right;
+      }
+
+      .instructions-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+
+      .instructions-steps p {
+        line-height: 1.7;
+      }
+
+      /* Состояния загрузки и ошибок */
+      .notice-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.875rem 1rem;
+        border-radius: 0.75rem;
+        background-color: #FCF2CF;
+        border: 1px solid rgba(132, 65, 73, 0.25);
+        font-size: 0.875rem;
+      }
+
+      .state-box {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--hairline);
+        border-radius: 1rem;
+        padding: 3rem 1.5rem;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.875rem;
+      }
+
+      .state-box p {
+        color: var(--ink-muted);
+        max-width: 28rem;
+      }
+
+      .skeleton-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--hairline);
+        border-radius: 1rem;
+        overflow: hidden;
+      }
+
+      .skeleton-block {
+        background-color: var(--bg-cream-deep);
+        opacity: 0.7;
+      }
+
+      /* Подвал и мобильное меню */
+      .site-footer {
+        margin-top: 3rem;
+        border-top: 1px solid var(--hairline);
+        background-color: var(--bg-surface);
+        padding: 2.25rem 0;
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+
+      .footer-slogan {
+        font-size: 0.875rem;
+        color: var(--ink-muted);
+        margin-top: 0.25rem;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        font-size: 0.875rem;
+        color: var(--ink-muted);
+      }
+
+      .footer-links a:hover {
+        color: var(--rosewood-ink);
+      }
+
+      .mobile-bottom-nav {
+        display: none;
+      }
+
+      /* Адаптивные стили PureCook */
+      @media (max-width: 1024px) {
+        .recipe-grid,
+        .categories-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .hero-card,
+        .detail-hero,
+        .detail-columns {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-media,
+        .detail-hero-media {
+          min-height: 250px;
+          max-height: 360px;
+        }
+      }
+
+      @media (max-width: 767px) {
+        .container {
+          padding: 0 1rem;
+        }
+
+        .desktop-nav {
+          display: none;
+        }
+
+        .page-stack {
+          padding: 1.25rem 0 5.5rem;
+          gap: 2rem;
+        }
+
+        .hero-body,
+        .detail-hero-body {
+          padding: 1.5rem;
+        }
+
+        .search-bar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .recipe-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .categories-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 0.75rem;
+        }
+
+        .site-footer {
+          padding-bottom: 5.5rem;
+        }
+
+        .mobile-bottom-nav {
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          z-index: 40;
+          height: 3.5rem;
+          background-color: rgba(255, 253, 248, 0.96);
+          backdrop-filter: blur(10px);
+          border-top: 1px solid var(--hairline);
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+        }
+
+        .mobile-tab {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          min-height: 48px;
+          font-size: 11px;
+          font-weight: 500;
+          color: var(--ink-muted);
+          gap: 2px;
+        }
+
+        .mobile-tab.is-active {
+          color: var(--rosewood-ink);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="app"></div>
+
+    <script>
+      // Ключи localStorage и базовый адрес API
+      const LANG_KEY = 'purecook_lang';
+      const FAVORITES_KEY = 'purecook_favorites';
+      const API_BASE = 'https://www.themealdb.com/api/json/v1/1';
+
+      const MAIN_CATEGORIES = [
+        'Breakfast',
+        'Chicken',
+        'Beef',
+        'Pasta',
+        'Seafood',
+        'Vegetarian',
+        'Dessert',
+        'Side'
+      ];
+
+      // Локальные рецепты на случай отсутствия сети (без локальных картинок)
+      const FALLBACK_RECIPES = [
+        {
+          id: 'local-tagliatelle',
+          title: 'Tagliatelle with Roasted Cherry Tomatoes & Basil',
+          category: 'Pasta',
+          area: 'Italian',
+          image: '',
+          ingredients: [
+            { name: 'Fresh tagliatelle pasta', measure: '300 g' },
+            { name: 'Cherry tomatoes', measure: '250 g' },
+            { name: 'Fresh basil leaves', measure: '1 bunch' },
+            { name: 'Olive oil', measure: '3 tbsp' },
+            { name: 'Garlic cloves', measure: '2' },
+            { name: 'Parmesan cheese', measure: '50 g' }
+          ],
+          instructions:
+            'Roast cherry tomatoes with olive oil, garlic, and salt at 200°C for 18 minutes.\n\nBoil tagliatelle until al dente, saving half a cup of pasta water.\n\nToss pasta with roasted tomatoes, pasta water, fresh basil, and parmesan.'
+        },
+        {
+          id: 'local-syrniki',
+          title: 'Golden Cottage Cheese Pancakes (Syrniki)',
+          category: 'Breakfast',
+          area: 'Eastern European',
+          image: '',
+          ingredients: [
+            { name: 'Cottage cheese', measure: '400 g' },
+            { name: 'Egg yolk', measure: '1' },
+            { name: 'Sugar', measure: '2 tbsp' },
+            { name: 'Flour', measure: '3 tbsp' },
+            { name: 'Butter', measure: '20 g' }
+          ],
+          instructions:
+            'Mix cottage cheese, egg yolk, sugar, and 2 tbsp flour.\n\nShape into patties, dust with flour, and fry in butter for 3-4 minutes per side.'
+        },
+        {
+          id: 'local-salmon',
+          title: 'Herb-Crusted Roasted Salmon & Baby Potatoes',
+          category: 'Seafood',
+          area: 'European',
+          image: '',
+          ingredients: [
+            { name: 'Salmon fillets', measure: '2 pieces' },
+            { name: 'Baby potatoes', measure: '400 g' },
+            { name: 'Fresh dill & parsley', measure: '3 tbsp' },
+            { name: 'Lemon', measure: '1' },
+            { name: 'Olive oil', measure: '2 tbsp' }
+          ],
+          instructions:
+            'Roast halved baby potatoes at 200°C for 20 minutes.\n\nTop salmon with chopped herbs and roast with potatoes for 12-14 minutes.'
+        },
+        {
+          id: 'local-medovik',
+          title: 'Classic Honey Layer Cake (Medovik)',
+          category: 'Dessert',
+          area: 'Eastern European',
+          image: '',
+          ingredients: [
+            { name: 'Honey', measure: '100 g' },
+            { name: 'Butter', measure: '100 g' },
+            { name: 'Eggs', measure: '2' },
+            { name: 'Sugar', measure: '150 g' },
+            { name: 'Flour', measure: '400 g' },
+            { name: 'Sour cream', measure: '500 g' }
+          ],
+          instructions:
+            'Melt honey, butter, and sugar, then mix in eggs and flour.\n\nBake thin layers at 180°C for 4-5 minutes, frost with sour cream, and chill.'
+        }
+      ];
+
+      // Словарь переводов интерфейса (RU / EN)
+      const TRANSLATIONS = {
+        ru: {
+          slogan: 'Someone cooked here.',
+          nav: {
+            home: 'Главная',
+            recipes: 'Рецепты',
+            categories: 'Категории',
+            favorites: 'Избранное'
+          },
+          home: {
+            pageTitle: 'PureCook — Современный каталог рецептов',
+            heroKicker: 'Выбор редакции',
+            heroTitle: 'Домашняя паста с томатами черри и базиликом',
+            heroDesc:
+              'Простые проверенные блюда на каждый день: ищите рецепты по названию, выбирайте категории и сохраняйте любимое.',
+            heroCta: 'Открыть рецепт',
+            heroAllCta: 'Все рецепты',
+            searchPlaceholder: 'Найти рецепт по названию...',
+            searchBtn: 'Найти',
+            popularTitle: 'Популярные рецепты',
+            popularSubtitle: 'Подборка блюд из каталога PureCook',
+            viewAll: 'Весь каталог',
+            categoriesTitle: 'Категории блюд',
+            categoriesSubtitle: 'Выберите направление для быстрого поиска'
+          },
+          catalog: {
+            pageTitle: 'Каталог рецептов — PureCook',
+            title: 'Каталог рецептов',
+            subtitle: 'Ищите блюда по названию или выбирайте категорию.',
+            searchPlaceholder: 'Введите название блюда (например, Pasta, Soup, Cake)...',
+            searchBtn: 'Найти',
+            clearSearch: 'Сбросить',
+            allCategories: 'Все категории',
+            emptyTitle: 'Ничего не найдено',
+            emptyDesc: 'Попробуйте изменить запрос или сбросить фильтр категории.',
+            resetBtn: 'Вернуться ко всем рецептам',
+            resultsCount: 'Найдено рецептов:',
+            offlineNotice:
+              'Не удалось подключиться к серверу рецептов. Показаны локальные блюда.',
+            retryBtn: 'Повторить'
+          },
+          recipe: {
+            pageTitle: 'Рецепт — PureCook',
+            backToCatalog: 'Назад в каталог',
+            addFavorite: 'В избранное',
+            removeFavorite: 'В избранном',
+            ingredientsTitle: 'Ингредиенты',
+            instructionsTitle: 'Приготовление',
+            loading: 'Загружаем рецепт...',
+            notFoundTitle: 'Рецепт не найден',
+            notFoundDesc: 'Возможно, ссылка устарела или отсутствует подключение к сети.',
+            noPhoto: 'Фотография недоступна',
+            noIngredients: 'Список ингредиентов не указан.',
+            noInstructions: 'Инструкция приготовления отсутствует.'
+          },
+          favorites: {
+            pageTitle: 'Избранное — PureCook',
+            title: 'Избранные рецепты',
+            subtitle: 'Сохранённые блюда остаются доступны после перезагрузки страницы.',
+            emptyTitle: 'Пока нет избранных рецептов',
+            emptyDesc: 'Откройте каталог и нажмите на сердечко у любого понравившегося блюда.',
+            browseBtn: 'Перейти в каталог',
+            countLabel: 'Сохранено блюд:'
+          },
+          categories: {
+            Breakfast: 'Завтраки',
+            Starter: 'Закуски',
+            Chicken: 'Обеды из птицы',
+            Beef: 'Мясные блюда',
+            Pasta: 'Паста',
+            Seafood: 'Морепродукты',
+            Vegetarian: 'Вегетарианское',
+            Dessert: 'Десерты',
+            Side: 'Гарниры',
+            Pork: 'Свинина',
+            Lamb: 'Баранина',
+            Vegan: 'Веганское',
+            Goat: 'Козлятина',
+            Miscellaneous: 'Разное'
+          }
+        },
+        en: {
+          slogan: 'Someone cooked here.',
+          nav: {
+            home: 'Home',
+            recipes: 'Recipes',
+            categories: 'Categories',
+            favorites: 'Favorites'
+          },
+          home: {
+            pageTitle: 'PureCook — Modern Recipe Catalog',
+            heroKicker: 'Featured Recipe',
+            heroTitle: 'Handmade Tagliatelle with Cherry Tomatoes & Basil',
+            heroDesc:
+              'Simple everyday cooking: search recipes by name, browse categories, and save your favorite dishes.',
+            heroCta: 'Open Recipe',
+            heroAllCta: 'Browse Catalog',
+            searchPlaceholder: 'Search recipes by name...',
+            searchBtn: 'Search',
+            popularTitle: 'Popular Recipes',
+            popularSubtitle: 'Curated dishes from the PureCook catalog',
+            viewAll: 'View all',
+            categoriesTitle: 'Categories',
+            categoriesSubtitle: 'Pick a category to explore matching dishes'
+          },
+          catalog: {
+            pageTitle: 'Recipe Catalog — PureCook',
+            title: 'Recipe Catalog',
+            subtitle: 'Search dishes by name or filter by category.',
+            searchPlaceholder: 'Enter dish name (e.g. Pasta, Soup, Cake)...',
+            searchBtn: 'Search',
+            clearSearch: 'Clear',
+            allCategories: 'All categories',
+            emptyTitle: 'No recipes found',
+            emptyDesc: 'Try a different search term or reset the category filter.',
+            resetBtn: 'Show all recipes',
+            resultsCount: 'Recipes found:',
+            offlineNotice:
+              'Could not reach the recipe server. Showing local starter dishes.',
+            retryBtn: 'Retry'
+          },
+          recipe: {
+            pageTitle: 'Recipe — PureCook',
+            backToCatalog: 'Back to catalog',
+            addFavorite: 'Save to favorites',
+            removeFavorite: 'Saved',
+            ingredientsTitle: 'Ingredients',
+            instructionsTitle: 'Instructions',
+            loading: 'Loading recipe...',
+            notFoundTitle: 'Recipe not found',
+            notFoundDesc: 'The link may be invalid or the recipe server is unavailable.',
+            noPhoto: 'Photo unavailable',
+            noIngredients: 'Ingredients list is not provided.',
+            noInstructions: 'Cooking instructions are not provided.'
+          },
+          favorites: {
+            pageTitle: 'Favorites — PureCook',
+            title: 'Favorite Recipes',
+            subtitle: 'Your saved recipes stay stored in this browser.',
+            emptyTitle: 'No favorite recipes yet',
+            emptyDesc: 'Browse the catalog and tap the heart icon on any dish you want to save.',
+            browseBtn: 'Browse catalog',
+            countLabel: 'Saved recipes:'
+          },
+          categories: {
+            Breakfast: 'Breakfast',
+            Starter: 'Starters',
+            Chicken: 'Chicken & Lunch',
+            Beef: 'Beef & Dinner',
+            Pasta: 'Pasta',
+            Seafood: 'Seafood',
+            Vegetarian: 'Vegetarian',
+            Dessert: 'Desserts',
+            Side: 'Sides',
+            Pork: 'Pork',
+            Lamb: 'Lamb',
+            Vegan: 'Vegan',
+            Goat: 'Goat',
+            Miscellaneous: 'Miscellaneous'
+          }
+        }
+      };
+
+      // Иконки интерфейса
+      const icons = {
+        logo: `
+          <svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M18 35C12.5 34.4 9 30 9.6 24.8C10.2 20 14.5 17 19.4 18.2C21.6 13.2 26.5 10.2 31.6 10.6C37 11 41.2 14.6 42.4 19.2C46.8 18.4 50.8 21.6 51 26.2C51.2 31 47.4 34.6 42.2 35L40.8 42.4C34.4 39.4 26 39.4 19.6 42.4L18 35Z" stroke="#18311F" stroke-width="3" stroke-linejoin="round" fill="#FFFDF8"/>
+            <path d="M21 44.8C27 42.4 33.8 42.4 39.8 44.8" stroke="#18311F" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M46.5 41.5C46.5 36.2 50.8 31.8 56.5 31.8C56.5 37 52.2 41.5 46.5 41.5Z" fill="#5F7E2E"/>
+            <path d="M48.5 45.2C50.2 41.6 54 39.8 57.8 40.8C56.1 44.4 52.3 46.2 48.5 45.2Z" fill="#6E8D38"/>
+            <path d="M14 51.5C24.5 56.8 38.5 56.8 49 51.5" stroke="#18311F" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        `,
+        search: `
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+        `,
+        heart: (filled = false) => `
+          <svg class="icon" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+          </svg>
+        `,
+        arrowLeft: `
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 19-7-7 7-7"/>
+            <path d="M19 12H5"/>
+          </svg>
+        `,
+        arrowRight: `
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+          </svg>
+        `,
+        home: `
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
+            <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          </svg>
+        `,
+        book: `
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>
+          </svg>
+        `,
+        grid: `
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="7" height="7" x="3" y="3" rx="1"/>
+            <rect width="7" height="7" x="14" y="3" rx="1"/>
+            <rect width="7" height="7" x="14" y="14" rx="1"/>
+            <rect width="7" height="7" x="3" y="14" rx="1"/>
+          </svg>
+        `
+      };
+
+      const app = document.getElementById('app');
+
+      // Состояние приложения
+      const state = {
+        lang: getLanguage(),
+        categories: MAIN_CATEGORIES,
+        recipes: [],
+        activeRecipe: null,
+        loading: true,
+        offline: false
+      };
+
+      // Работа с языком
+      function getLanguage() {
+        const saved = localStorage.getItem(LANG_KEY);
+        if (saved === 'ru' || saved === 'en') {
+          return saved;
+        }
+        const browserLang = (navigator.language || '').toLowerCase();
+        const detected = browserLang.startsWith('ru') ? 'ru' : 'en';
+        localStorage.setItem(LANG_KEY, detected);
+        return detected;
+      }
+
+      function setLanguage(next) {
+        const lang = next === 'ru' ? 'ru' : 'en';
+        localStorage.setItem(LANG_KEY, lang);
+        document.documentElement.lang = lang;
+        state.lang = lang;
+      }
+
+      function getTranslations() {
+        return TRANSLATIONS[state.lang];
+      }
+
+      function translateCategory(name) {
+        return getTranslations().categories[name] || name || '';
+      }
+
+      // Работа с избранным
+      function getFavorites() {
+        try {
+          const data = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
+          return Array.isArray(data) ? data : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function isFavorite(id) {
+        return getFavorites().some((item) => item.id === String(id));
+      }
+
+      function toggleFavorite(recipe) {
+        const list = getFavorites();
+        const id = String(recipe.id);
+        const index = list.findIndex((item) => item.id === id);
+
+        if (index >= 0) {
+          list.splice(index, 1);
+        } else {
+          list.unshift({
+            id,
+            title: recipe.title || 'Recipe',
+            category: recipe.category || '',
+            area: recipe.area || '',
+            image: recipe.image || ''
+          });
+        }
+
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify(list));
+        return index < 0;
+      }
+
+      // Безопасный вывод текста в HTML
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Работа с TheMealDB API
+      function normalizeMeal(meal) {
+        const ingredients = [];
+
+        for (let i = 1; i <= 20; i += 1) {
+          const name = (meal[`strIngredient${i}`] || '').trim();
+          if (name) {
+            ingredients.push({
+              name,
+              measure: (meal[`strMeasure${i}`] || '').trim()
+            });
+          }
+        }
+
+        return {
+          id: String(meal.idMeal),
+          title: meal.strMeal || 'Untitled Recipe',
+          category: meal.strCategory || '',
+          area: meal.strArea || '',
+          image: meal.strMealThumb || '',
+          ingredients,
+          instructions: (meal.strInstructions || '').trim()
+        };
+      }
+
+      async function getJson(endpoint) {
+        const res = await fetch(`${API_BASE}/${endpoint}`);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return res.json();
+      }
+
+      async function fetchCategories() {
+        try {
+          const data = await getJson('categories.php');
+          const list = (data.categories || [])
+            .map((c) => c.strCategory)
+            .filter(Boolean);
+
+          if (list.length) {
+            return list;
+          }
+        } catch {
+          // При ошибке сети возвращаем базовый список
+        }
+        return MAIN_CATEGORIES;
+      }
+
+      async function fetchPopularRecipes() {
+        try {
+          const data = await getJson('search.php?s=');
+          const meals = (data.meals || []).map(normalizeMeal);
+          if (meals.length) {
+            return { recipes: meals, offline: false };
+          }
+        } catch {
+          // При ошибке сети возвращаем локальные рецепты
+        }
+        return { recipes: FALLBACK_RECIPES, offline: true };
+      }
+
+      async function searchRecipesByName(query) {
+        const q = (query || '').trim();
+        if (!q) {
+          return fetchPopularRecipes();
+        }
+
+        try {
+          const data = await getJson(`search.php?s=${encodeURIComponent(q)}`);
+          return {
+            recipes: (data.meals || []).map(normalizeMeal),
+            offline: false
+          };
+        } catch {
+          const lower = q.toLowerCase();
+          return {
+            recipes: FALLBACK_RECIPES.filter((r) => r.title.toLowerCase().includes(lower)),
+            offline: true
+          };
+        }
+      }
+
+      async function fetchRecipesByCategory(category) {
+        if (!category || category === 'all') {
+          return fetchPopularRecipes();
+        }
+
+        try {
+          const data = await getJson(`filter.php?c=${encodeURIComponent(category)}`);
+          const recipes = (data.meals || []).map((m) => ({
+            id: String(m.idMeal),
+            title: m.strMeal || 'Untitled Recipe',
+            category,
+            area: '',
+            image: m.strMealThumb || '',
+            ingredients: [],
+            instructions: ''
+          }));
+          return { recipes, offline: false };
+        } catch {
+          return {
+            recipes: FALLBACK_RECIPES.filter((r) => r.category === category),
+            offline: true
+          };
+        }
+      }
+
+      async function fetchRecipeById(id) {
+        const local = FALLBACK_RECIPES.find((r) => r.id === id);
+        if (local) {
+          return { recipe: local, offline: false };
+        }
+
+        try {
+          const data = await getJson(`lookup.php?i=${encodeURIComponent(id)}`);
+          const meal = data.meals && data.meals[0];
+          return {
+            recipe: meal ? normalizeMeal(meal) : null,
+            offline: false
+          };
+        } catch {
+          return { recipe: null, offline: true };
+        }
+      }
+
+      // Разбор текущего маршрута в hash
+      function parseRoute() {
+        const raw = window.location.hash.replace(/^#/, '') || 'home';
+        const parts = raw.split('?');
+        const page = parts[0] || 'home';
+        const params = new URLSearchParams(parts[1] || '');
+
+        if (page === 'categories') {
+          return { page: 'home', scrollToCategories: true, params };
+        }
+        return { page, scrollToCategories: false, params };
+      }
+
+      function navigate(hash) {
+        if (window.location.hash === hash) {
+          handleRoute();
+        } else {
+          window.location.hash = hash;
+        }
+      }
+
+      // Общие компоненты разметки
+      function renderRecipeMedia(recipe) {
+        const t = getTranslations();
+        const label = translateCategory(recipe.category) || t.recipe.noPhoto;
+        const fallback = `
+          <div class="media-fallback">
+            <span>${escapeHtml(label)}</span>
+          </div>
+        `;
+
+        if (!recipe.image) {
+          return fallback;
+        }
+
+        return `
+          <img
+            src="${escapeHtml(recipe.image)}"
+            alt="${escapeHtml(recipe.title)}"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+          />
+          <div class="media-fallback hidden">
+            <span>${escapeHtml(label)}</span>
+          </div>
+        `;
+      }
+
+      function renderRecipeCard(recipe) {
+        const t = getTranslations();
+        const saved = isFavorite(recipe.id);
+        const meta = [translateCategory(recipe.category), recipe.area].filter(Boolean);
+        const url = `#recipe?id=${encodeURIComponent(recipe.id)}`;
+
+        return `
+          <article class="recipe-card">
+            <a href="${url}" class="card-media">
+              ${renderRecipeMedia(recipe)}
+            </a>
+
+            <div class="card-body">
+              <div>
+                ${
+                  meta.length
+                    ? `<div class="card-meta">${meta.map(escapeHtml).join(' · ')}</div>`
+                    : ''
+                }
+                <a href="${url}">
+                  <h3 class="card-title">${escapeHtml(recipe.title)}</h3>
+                </a>
+              </div>
+
+              <div class="card-footer">
+                <a href="${url}" class="link-inline">
+                  <span>${escapeHtml(t.home.heroCta)}</span>
+                  ${icons.arrowRight}
+                </a>
+
+                <button
+                  type="button"
+                  class="icon-btn ${saved ? 'is-active' : ''}"
+                  data-fav-id="${escapeHtml(recipe.id)}"
+                  aria-label="${escapeHtml(saved ? t.recipe.removeFavorite : t.recipe.addFavorite)}"
+                  aria-pressed="${saved ? 'true' : 'false'}"
+                >
+                  ${icons.heart(saved)}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderSkeletonCards(count = 6) {
+        return Array.from({ length: count })
+          .map(
+            () => `
+              <div class="skeleton-card">
+                <div class="card-media skeleton-block"></div>
+                <div class="card-body">
+                  <div class="skeleton-block" style="height: 14px; width: 45%; border-radius: 4px;"></div>
+                  <div class="skeleton-block" style="height: 22px; width: 85%; border-radius: 4px; margin-top: 8px;"></div>
+                </div>
+              </div>
+            `
+          )
+          .join('');
+      }
+
+      function renderShell(activeNav, bodyHtml) {
+        const t = getTranslations();
+        document.documentElement.lang = state.lang;
+
+        const navClass = (name) => `nav-link ${activeNav === name ? 'is-active' : ''}`;
+        const tabClass = (name) => `mobile-tab ${activeNav === name ? 'is-active' : ''}`;
+
+        app.innerHTML = `
+          <header class="site-header">
+            <div class="container header-inner">
+              <a href="#home" class="brand-link">
+                ${icons.logo}
+                <span class="brand-wordmark">PureCook</span>
+              </a>
+
+              <nav class="desktop-nav" aria-label="Primary">
+                <a href="#home" class="${navClass('home')}">
+                  ${escapeHtml(t.nav.home)}
+                </a>
+                <a href="#recipes" class="${navClass('recipes')}">
+                  ${escapeHtml(t.nav.recipes)}
+                </a>
+                <a href="#categories" class="nav-link">
+                  ${escapeHtml(t.nav.categories)}
+                </a>
+                <a href="#favorites" class="${navClass('favorites')}">
+                  ${escapeHtml(t.nav.favorites)}
+                </a>
+              </nav>
+
+              <div class="lang-switch" role="group" aria-label="Language">
+                <button
+                  type="button"
+                  data-lang="ru"
+                  class="lang-btn ${state.lang === 'ru' ? 'is-active' : ''}"
+                >
+                  RU
+                </button>
+                <button
+                  type="button"
+                  data-lang="en"
+                  class="lang-btn ${state.lang === 'en' ? 'is-active' : ''}"
+                >
+                  EN
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <main class="main-content">
+            <div class="container page-stack">
+              ${bodyHtml}
+            </div>
+          </main>
+
+          <footer class="site-footer">
+            <div class="container footer-inner">
+              <div>
+                <span class="brand-wordmark" style="color: var(--forest);">PureCook</span>
+                <p class="footer-slogan">${escapeHtml(t.slogan)}</p>
+              </div>
+              <nav class="footer-links" aria-label="Footer">
+                <a href="#home">${escapeHtml(t.nav.home)}</a>
+                <a href="#recipes">${escapeHtml(t.nav.recipes)}</a>
+                <a href="#favorites">${escapeHtml(t.nav.favorites)}</a>
+              </nav>
+            </div>
+          </footer>
+
+          <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+            <a href="#home" class="${tabClass('home')}">
+              ${icons.home}
+              <span>${escapeHtml(t.nav.home)}</span>
+            </a>
+            <a href="#recipes" class="${tabClass('recipes')}">
+              ${icons.book}
+              <span>${escapeHtml(t.nav.recipes)}</span>
+            </a>
+            <a href="#categories" class="mobile-tab">
+              ${icons.grid}
+              <span>${escapeHtml(t.nav.categories)}</span>
+            </a>
+            <a href="#favorites" class="${tabClass('favorites')}">
+              ${icons.heart(activeNav === 'favorites')}
+              <span>${escapeHtml(t.nav.favorites)}</span>
+            </a>
+          </nav>
+        `;
+
+        app.querySelectorAll('[data-lang]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setLanguage(btn.dataset.lang);
+            renderCurrentRoute();
+          });
+        });
+      }
+
+      function bindFavoriteButtons(rootEl, list, onAfterToggle) {
+        const t = getTranslations();
+
+        rootEl.querySelectorAll('[data-fav-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const recipe = list.find((r) => String(r.id) === String(btn.dataset.favId));
+            if (!recipe) {
+              return;
+            }
+
+            const added = toggleFavorite(recipe);
+            btn.classList.toggle('is-active', added);
+            btn.setAttribute('aria-pressed', added ? 'true' : 'false');
+            btn.setAttribute('aria-label', added ? t.recipe.removeFavorite : t.recipe.addFavorite);
+            btn.innerHTML = icons.heart(added);
+
+            if (onAfterToggle) {
+              onAfterToggle(recipe.id, added);
+            }
+          });
+        });
+      }
+
+      // Экран 1: Главная страница
+      function renderHome() {
+        const t = getTranslations();
+        const hero = state.recipes[0] || FALLBACK_RECIPES[0];
+        const heroMeta = [translateCategory(hero.category), hero.area].filter(Boolean);
+        document.title = t.home.pageTitle;
+
+        const offlineBanner = state.offline
+          ? `
+            <div class="notice-banner" style="margin-bottom: 1.25rem;">
+              <span>${escapeHtml(t.catalog.offlineNotice)}</span>
+              <button type="button" id="home-retry-btn" class="btn btn-outline">
+                ${escapeHtml(t.catalog.retryBtn)}
+              </button>
+            </div>
+          `
+          : '';
+
+        const popularContent = state.loading
+          ? renderSkeletonCards(6)
+          : state.recipes.slice(0, 6).map(renderRecipeCard).join('');
+
+        const categoryCards = state.categories
+          .slice(0, 8)
+          .map(
+            (cat) => `
+              <a href="#recipes?category=${encodeURIComponent(cat)}" class="category-card">
+                <span class="category-card-title">${escapeHtml(translateCategory(cat))}</span>
+                <span class="link-inline">
+                  <span>${escapeHtml(t.home.viewAll)}</span>
+                  ${icons.arrowRight}
+                </span>
+              </a>
+            `
+          )
+          .join('');
+
+        const heroMedia = state.loading
+          ? '<div class="skeleton-block" style="width: 100%; height: 100%; min-height: 320px;"></div>'
+          : renderRecipeMedia(hero);
+
+        const bodyHtml = `
+          <form id="home-search-form" class="search-bar search-bar--centered">
+            <div class="search-field">
+              ${icons.search}
+              <input
+                id="home-search-input"
+                type="search"
+                class="search-input"
+                placeholder="${escapeHtml(t.home.searchPlaceholder)}"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary">
+              ${escapeHtml(t.home.searchBtn)}
+            </button>
+          </form>
+
+          <section class="hero-card">
+            <div class="hero-body">
+              <div>
+                <p class="hero-kicker">${escapeHtml(t.home.heroKicker)}</p>
+                <h1 class="hero-title">${escapeHtml(state.loading ? t.home.heroTitle : hero.title)}</h1>
+                <p class="hero-desc">${escapeHtml(t.home.heroDesc)}</p>
+                ${
+                  heroMeta.length
+                    ? `<div class="hero-meta">${heroMeta.map(escapeHtml).join(' · ')}</div>`
+                    : ''
+                }
+              </div>
+
+              <div class="hero-actions">
+                <a href="#recipe?id=${encodeURIComponent(hero.id)}" class="btn btn-primary">
+                  <span>${escapeHtml(t.home.heroCta)}</span>
+                  ${icons.arrowRight}
+                </a>
+                <a href="#recipes" class="btn btn-outline">
+                  ${escapeHtml(t.home.heroAllCta)}
+                </a>
+              </div>
+            </div>
+
+            <div class="hero-media">
+              ${heroMedia}
+            </div>
+          </section>
+
+          <section>
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">${escapeHtml(t.home.popularTitle)}</h2>
+                <p class="section-subtitle">${escapeHtml(t.home.popularSubtitle)}</p>
+              </div>
+              <a href="#recipes" class="link-inline">
+                <span>${escapeHtml(t.home.viewAll)}</span>
+                ${icons.arrowRight}
+              </a>
+            </div>
+
+            ${offlineBanner}
+
+            <div id="popular-grid" class="recipe-grid">
+              ${popularContent}
+            </div>
+          </section>
+
+          <section id="home-categories">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">${escapeHtml(t.home.categoriesTitle)}</h2>
+                <p class="section-subtitle">${escapeHtml(t.home.categoriesSubtitle)}</p>
+              </div>
+            </div>
+
+            <div class="categories-grid">
+              ${categoryCards}
+            </div>
+          </section>
+        `;
+
+        renderShell('home', bodyHtml);
+
+        document.getElementById('home-search-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const q = (document.getElementById('home-search-input')?.value || '').trim();
+          navigate(q ? `#recipes?q=${encodeURIComponent(q)}` : '#recipes');
+        });
+
+        document.getElementById('home-retry-btn')?.addEventListener('click', loadHomeData);
+
+        const grid = document.getElementById('popular-grid');
+        if (grid && !state.loading) {
+          bindFavoriteButtons(grid, state.recipes);
+        }
+      }
+
+      // Экран 2: Каталог рецептов
+      function renderCatalog(params) {
+        const t = getTranslations();
+        const query = params.get('q') || '';
+        const category = params.get('category') || 'all';
+        document.title = t.catalog.pageTitle;
+
+        let gridHtml = '';
+        if (state.loading) {
+          gridHtml = `
+            <div class="recipe-grid">
+              ${renderSkeletonCards(6)}
+            </div>
+          `;
+        } else if (state.recipes.length === 0) {
+          gridHtml = `
+            <div class="state-box">
+              <h2>${escapeHtml(t.catalog.emptyTitle)}</h2>
+              <p>${escapeHtml(t.catalog.emptyDesc)}</p>
+              <button type="button" id="catalog-reset-btn" class="btn btn-primary">
+                ${escapeHtml(t.catalog.resetBtn)}
+              </button>
+            </div>
+          `;
+        } else {
+          gridHtml = `
+            <div id="catalog-grid" class="recipe-grid">
+              ${state.recipes.map(renderRecipeCard).join('')}
+            </div>
+          `;
+        }
+
+        const clearButton = query || category !== 'all'
+          ? `
+            <button type="button" id="catalog-clear-btn" class="btn btn-outline">
+              ${escapeHtml(t.catalog.clearSearch)}
+            </button>
+          `
+          : '';
+
+        const categoryButtons = state.categories
+          .map(
+            (cat) => `
+              <button
+                type="button"
+                data-cat="${escapeHtml(cat)}"
+                class="filter-tab ${category === cat ? 'is-active' : ''}"
+              >
+                ${escapeHtml(translateCategory(cat))}
+              </button>
+            `
+          )
+          .join('');
+
+        const offlineBanner = state.offline
+          ? `
+            <div class="notice-banner">
+              <span>${escapeHtml(t.catalog.offlineNotice)}</span>
+              <button type="button" id="catalog-retry-btn" class="btn btn-outline">
+                ${escapeHtml(t.catalog.retryBtn)}
+              </button>
+            </div>
+          `
+          : '';
+
+        const bodyHtml = `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">${escapeHtml(t.catalog.title)}</h1>
+              <p class="page-subtitle">${escapeHtml(t.catalog.subtitle)}</p>
+            </div>
+            <p class="tabular-nums" style="font-size: 0.875rem; color: var(--ink-muted);">
+              ${escapeHtml(t.catalog.resultsCount)} <strong>${state.loading ? '...' : state.recipes.length}</strong>
+            </p>
+          </div>
+
+          <form id="catalog-search-form" class="search-bar">
+            <div class="search-field">
+              ${icons.search}
+              <input
+                id="catalog-search-input"
+                type="search"
+                class="search-input"
+                value="${escapeHtml(query)}"
+                placeholder="${escapeHtml(t.catalog.searchPlaceholder)}"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary">
+              ${escapeHtml(t.catalog.searchBtn)}
+            </button>
+            ${clearButton}
+          </form>
+
+          <div class="category-filter-bar" role="group">
+            <button
+              type="button"
+              data-cat="all"
+              class="filter-tab ${category === 'all' ? 'is-active' : ''}"
+            >
+              ${escapeHtml(t.catalog.allCategories)}
+            </button>
+            ${categoryButtons}
+          </div>
+
+          ${offlineBanner}
+          ${gridHtml}
+        `;
+
+        renderShell('recipes', bodyHtml);
+
+        const reset = () => navigate('#recipes');
+
+        document.getElementById('catalog-search-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const q = (document.getElementById('catalog-search-input')?.value || '').trim();
+          navigate(q ? `#recipes?q=${encodeURIComponent(q)}` : '#recipes');
+        });
+
+        document.getElementById('catalog-clear-btn')?.addEventListener('click', reset);
+        document.getElementById('catalog-reset-btn')?.addEventListener('click', reset);
+        document.getElementById('catalog-retry-btn')?.addEventListener('click', () => loadCatalogData(params));
+
+        app.querySelectorAll('[data-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cat = btn.dataset.cat || 'all';
+            navigate(cat === 'all' ? '#recipes' : `#recipes?category=${encodeURIComponent(cat)}`);
+          });
+        });
+
+        const grid = document.getElementById('catalog-grid');
+        if (grid && !state.loading) {
+          bindFavoriteButtons(grid, state.recipes);
+        }
+      }
+
+      // Экран 3: Страница рецепта
+      function renderRecipeDetail() {
+        const t = getTranslations();
+        const recipe = state.activeRecipe;
+        document.title = recipe ? `${recipe.title} — PureCook` : t.recipe.pageTitle;
+
+        let contentHtml = `
+          <div class="state-box">
+            <p>${escapeHtml(t.recipe.loading)}</p>
+          </div>
+        `;
+
+        if (!state.loading && !recipe) {
+          contentHtml = `
+            <div class="state-box">
+              <h1>${escapeHtml(t.recipe.notFoundTitle)}</h1>
+              <p>${escapeHtml(t.recipe.notFoundDesc)}</p>
+              <a href="#recipes" class="btn btn-primary">
+                ${escapeHtml(t.recipe.backToCatalog)}
+              </a>
+            </div>
+          `;
+        } else if (!state.loading && recipe) {
+          const saved = isFavorite(recipe.id);
+          const meta = [translateCategory(recipe.category), recipe.area].filter(Boolean);
+          const steps = (recipe.instructions || '')
+            .split(/\r?\n+/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+          const ingredientsHtml = recipe.ingredients.length
+            ? `
+              <ul class="ingredients-list">
+                ${recipe.ingredients
+                  .map(
+                    (item) => `
+                      <li>
+                        <span>${escapeHtml(item.name)}</span>
+                        <span class="ingredient-measure">${escapeHtml(item.measure)}</span>
+                      </li>
+                    `
+                  )
+                  .join('')}
+              </ul>
+            `
+            : `
+              <p style="margin-top: 1rem; color: var(--ink-muted);">
+                ${escapeHtml(t.recipe.noIngredients)}
+              </p>
+            `;
+
+          const instructionsHtml = steps.length
+            ? `
+              <div class="instructions-steps">
+                ${steps.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}
+              </div>
+            `
+            : `
+              <p style="margin-top: 1rem; color: var(--ink-muted);">
+                ${escapeHtml(t.recipe.noInstructions)}
+              </p>
+            `;
+
+          contentHtml = `
+            <section class="detail-hero">
+              <div class="detail-hero-body">
+                <div>
+                  ${
+                    meta.length
+                      ? `<div class="detail-meta">${meta.map(escapeHtml).join(' · ')}</div>`
+                      : ''
+                  }
+                  <h1 class="detail-title">${escapeHtml(recipe.title)}</h1>
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    id="detail-fav-btn"
+                    class="btn ${saved ? 'btn-favorite-active' : 'btn-outline'}"
+                    aria-pressed="${saved}"
+                  >
+                    ${icons.heart(saved)}
+                    <span>${escapeHtml(saved ? t.recipe.removeFavorite : t.recipe.addFavorite)}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="detail-hero-media">
+                ${renderRecipeMedia(recipe)}
+              </div>
+            </section>
+
+            <section class="detail-columns">
+              <div class="surface-card">
+                <h2>${escapeHtml(t.recipe.ingredientsTitle)}</h2>
+                ${ingredientsHtml}
+              </div>
+
+              <div class="surface-card">
+                <h2>${escapeHtml(t.recipe.instructionsTitle)}</h2>
+                ${instructionsHtml}
+              </div>
+            </section>
+          `;
+        }
+
+        const bodyHtml = `
+          <a href="#recipes" class="back-link">
+            ${icons.arrowLeft}
+            <span>${escapeHtml(t.recipe.backToCatalog)}</span>
+          </a>
+          ${contentHtml}
+        `;
+
+        renderShell('recipes', bodyHtml);
+
+        document.getElementById('detail-fav-btn')?.addEventListener('click', () => {
+          if (!state.activeRecipe) {
+            return;
+          }
+          toggleFavorite(state.activeRecipe);
+          renderRecipeDetail();
+        });
+      }
+
+      // Экран 4: Избранные рецепты
+      function renderFavorites() {
+        const t = getTranslations();
+        const favorites = getFavorites();
+        document.title = t.favorites.pageTitle;
+
+        const listHtml = favorites.length === 0
+          ? `
+            <div class="state-box">
+              <h2>${escapeHtml(t.favorites.emptyTitle)}</h2>
+              <p>${escapeHtml(t.favorites.emptyDesc)}</p>
+              <a href="#recipes" class="btn btn-primary">
+                ${escapeHtml(t.favorites.browseBtn)}
+              </a>
+            </div>
+          `
+          : `
+            <div id="favorites-grid" class="recipe-grid">
+              ${favorites.map(renderRecipeCard).join('')}
+            </div>
+          `;
+
+        const bodyHtml = `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">${escapeHtml(t.favorites.title)}</h1>
+              <p class="page-subtitle">${escapeHtml(t.favorites.subtitle)}</p>
+            </div>
+            <p class="tabular-nums" style="font-size: 0.875rem; color: var(--ink-muted);">
+              ${escapeHtml(t.favorites.countLabel)} <strong>${favorites.length}</strong>
+            </p>
+          </div>
+          ${listHtml}
+        `;
+
+        renderShell('favorites', bodyHtml);
+
+        const grid = document.getElementById('favorites-grid');
+        if (grid) {
+          bindFavoriteButtons(grid, favorites, renderFavorites);
+        }
+      }
+
+      // Загрузка данных для экранов
+      async function loadHomeData() {
+        state.loading = true;
+        renderHome();
+
+        const [recRes, cats] = await Promise.all([
+          fetchPopularRecipes(),
+          fetchCategories()
+        ]);
+
+        state.recipes = recRes.recipes;
+        state.offline = recRes.offline;
+        state.categories = cats;
+        state.loading = false;
+        renderHome();
+      }
+
+      async function loadCatalogData(params) {
+        const query = params.get('q') || '';
+        const category = params.get('category') || 'all';
+
+        state.loading = true;
+        renderCatalog(params);
+
+        const [cats, res] = await Promise.all([
+          fetchCategories(),
+          query
+            ? searchRecipesByName(query)
+            : category !== 'all'
+              ? fetchRecipesByCategory(category)
+              : fetchPopularRecipes()
+        ]);
+
+        state.categories = cats;
+        state.recipes = res.recipes;
+        state.offline = res.offline;
+        state.loading = false;
+        renderCatalog(params);
+      }
+
+      async function loadRecipeDetail(id) {
+        state.activeRecipe = null;
+        state.loading = true;
+        renderRecipeDetail();
+
+        if (id) {
+          const res = await fetchRecipeById(id);
+          state.activeRecipe = res.recipe;
+          state.offline = res.offline;
+        }
+
+        state.loading = false;
+        renderRecipeDetail();
+      }
+
+      // Перерисовка активного экрана при смене языка
+      function renderCurrentRoute() {
+        const { page, params } = parseRoute();
+        if (page === 'recipes') {
+          renderCatalog(params);
+        } else if (page === 'recipe') {
+          renderRecipeDetail();
+        } else if (page === 'favorites') {
+          renderFavorites();
+        } else {
+          renderHome();
+        }
+      }
+
+      // Обработчик переходов по hash
+      function handleRoute() {
+        const { page, scrollToCategories, params } = parseRoute();
+
+        if (page === 'recipes') {
+          window.scrollTo(0, 0);
+          loadCatalogData(params);
+        } else if (page === 'recipe') {
+          window.scrollTo(0, 0);
+          loadRecipeDetail(params.get('id') || '');
+        } else if (page === 'favorites') {
+          window.scrollTo(0, 0);
+          renderFavorites();
+        } else {
+          loadHomeData().then(() => {
+            if (scrollToCategories) {
+              document.getElementById('home-categories')?.scrollIntoView({ behavior: 'smooth' });
+            }
+          });
+        }
+      }
+
+      window.addEventListener('hashchange', handleRoute);
+      handleRoute();
+    </script>
+  </body>
+</html>
