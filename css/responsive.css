@@ -1,0 +1,97 @@
+/* Адаптивные стили PureCook */
+@media (max-width: 1024px) {
+  .recipe-grid,
+  .categories-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hero-card,
+  .detail-hero,
+  .detail-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-media,
+  .detail-hero-media {
+    min-height: 250px;
+    max-height: 360px;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .container {
+    padding: 0 1rem;
+  }
+
+  .desktop-nav {
+    display: none;
+  }
+
+  .page-stack {
+    padding: 1.25rem 0 5.5rem;
+    gap: 2rem;
+  }
+
+  .hero-body,
+  .detail-hero-body {
+    padding: 1.5rem;
+  }
+
+  .search-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .recipe-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .categories-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .site-footer {
+    padding: 2.5rem 0 5.5rem;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    height: 3.5rem;
+    background-color: rgba(255, 253, 248, 0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--hairline);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .mobile-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    gap: 2px;
+  }
+
+  .mobile-tab.is-active {
+    color: var(--rosewood-ink);
+  }
+}
